@@ -203,4 +203,95 @@ async function loadAll(){
  db.students=st.data.map(x=>({...x,name:x.full_name,branch:branchName(x.branch_id),phone:x.whatsapp,birthDate:x.birth_date||x.birthday||''}));
  db.sales=pay.data.map(x=>({id:x.id,date:x.paid_at.slice(0,10),studentName:x.students?.full_name||'',branch:branchName(x.branch_id),pack:x.student_packages?.packages?.name||PACK_META[x.student_packages?.packages?.code]?.name||'Paquete',method:x.method,amount:x.amount_mxn,receipt:x.receipt_path||x.notes||''}));
  db.schedules=sch.data.map(x=>({id:x.id,branch:branchName(x.branch_id),day:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][x.weekday],time:x.start_time.slice(0,5),className:x.class_name,instructor:x.instructor_name||''}));
- db.bookings=bk.data.map(x=>({id:x.id,studentName:x.students?.full_name||'',branch:branchName(x.students?
+ db.bookings=bk.data.map(x=>({id:x.id,studentName:x.students?.full_name||'',branch:branchName(x.students?.branch_id),date:x.class_sessions?.session_date||'',time:x.class_sessions?.class_schedules?.start_time?.slice(0,5)||'',className:x.class_sessions?.class_schedules?.class_name||'',state:({reservada:'Reservada',cancelada:'Cancelada',asistio:'Asistió',no_asistio:'No asistió'})[x.status]||x.status,session_id:x.session_id}));
+ db.packages=sp.data.map(x=>{const meta=PACK_META[x.packages?.code];const days=meta?meta.days:(x.packages?.validity_days||28);return {...x,effective_expires_at:x.expires_at||addDaysStr(x.purchased_at,days),display_name:meta?.name||x.packages?.name||'Paquete'}});
+ render();
+}
+function populateStudents(){let opts=db.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(s.branch)}</option>`).join('');$('bookingStudent').innerHTML=opts;$('saleStudent').innerHTML=opts}
+function renderAlerts(students){
+ const selBranch=$('branchFilter').value;
+ const expItems=[];
+ for(const p of db.packages){
+  const st=db.students.find(s=>s.id===p.student_id);
+  const bName=st?.branch||'—';
+  if(selBranch!=='Todas'&&bName!==selBranch)continue;
+  const rem=Number(p.classes_remaining||0);
+  const d=daysUntil(p.effective_expires_at);
+  if(rem<=0)continue;
+  if(d!==null&&d<0){
+   expItems.push({type:'danger',badge:'Vencido',title:`${st?.name||'Alumno'} (${bName})`,detail:`${p.display_name} · Venció el ${p.effective_expires_at} · Saldo: ${rem}`});
+  }else if(d!==null&&d<=5){
+   expItems.push({type:'warn',badge:d===0?'Vence hoy':`Vence en ${d}d`,title:`${st?.name||'Alumno'} (${bName})`,detail:`${p.display_name} · Vence ${p.effective_expires_at} · Saldo: ${rem}`});
+  }
+ }
+ $('expiryAlerts').innerHTML=expItems.length
+  ?expItems.map(i=>`<div class="alert-item ${i.type}"><div><strong>${esc(i.title)}</strong><div class="muted small">${esc(i.detail)}</div></div><span class="pill ${i.type==='danger'?'red':'orange'}">${esc(i.badge)}</span></div>`).join('')
+  :'<div class="empty">Sin paquetes vencidos ni por vencer en los próximos 5 días.</div>';
+
+ const bdayItems=students
+  .map(s=>({s,days:daysToNextBirthday(s.birthDate)}))
+  .filter(x=>x.days!==null&&x.days>=0&&x.days<=7)
+  .sort((a,b)=>a.days-b.days);
+ $('birthdayAlerts').innerHTML=bdayItems.length
+  ?bdayItems.map(({s,days})=>{const tag=days===0?'¡Hoy!':days===1?'Mañana':`En ${days} días`;return `<div class="alert-item bday"><div><strong>${esc(s.name)} (${esc(s.branch)})</strong><div class="muted small">Cumpleaños: ${formatBirthdayShort(s.birthDate)}</div></div><span class="pill green">${esc(tag)}</span></div>`}).join('')
+  :'<div class="empty">Sin cumpleaños hoy ni en los próximos 7 días.</div>';
+}
+function render(){
+ let students=filtered(db.students), bookings=filtered(db.bookings), sales=filtered(db.sales);
+ $('mStudents').textContent=students.length;$('mBookings').textContent=bookings.length;$('mSales').textContent=money(sales.reduce((a,s)=>a+Number(s.amount),0));
+ $('mActive').textContent=db.packages.filter(x=>x.effective_expires_at>=today()&&Number(x.classes_remaining)>0).length;
+ renderAlerts(students);
+ $('branchSummary').innerHTML=db.branches.map(b=>`<div class="branch"><span class="muted small">SEDE</span><strong>${esc(b.name)}</strong><span class="pill">${db.students.filter(s=>s.branch_id===b.id).length} alumnos</span><p class="muted small">${db.bookings.filter(x=>x.branch===b.name).length} reservas · ${money(db.sales.filter(x=>x.branch===b.name).reduce((a,s)=>a+Number(s.amount),0))} ventas</p></div>`).join('');
+ $('studentsTable').innerHTML=students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.branch)}</td><td>${esc(s.email)}</td><td>${formatBirthdayShort(s.birthDate)}</td><td><button class="btn danger" onclick="deleteStudent('${s.id}','${esc(s.name)}')">Eliminar</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aún no hay alumnos registrados.</td></tr>';
+ $('bookingsTable').innerHTML=bookings.map(b=>`<tr><td>${esc(b.studentName)}</td><td>${esc(b.branch)}</td><td>${esc(b.date)} ${esc(b.time)}</td><td>${esc(b.className)}</td><td><span class="pill ${b.state==='Cancelada'?'red':'green'}">${esc(b.state)}</span></td><td>${b.state==='Reservada'?`<button class="btn secondary" onclick="cancelBooking('${b.id}')">Cancelar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aún no hay reservas.</td></tr>';
+ $('recentBookings').innerHTML=bookings.slice(0,5).map(b=>`<tr><td>${esc(b.studentName)}</td><td>${esc(b.branch)}</td><td>${esc(b.className)}</td><td>${esc(b.state)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin actividad.</td></tr>';
+ $('salesTable').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.studentName)}</td><td>${esc(s.branch)}</td><td>${esc(s.pack)}</td><td>${esc(s.method)}</td><td>${money(s.amount)}</td><td>${esc(s.receipt||'No adjunto')}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aún no hay ventas.</td></tr>';
+ $('validityTable').innerHTML=db.packages.filter(x=>$('branchFilter').value==='Todas'||branchName(db.students.find(s=>s.id===x.student_id)?.branch_id)===$('branchFilter').value).map(x=>{let st=db.students.find(s=>s.id===x.student_id);return `<tr><td>${esc(st?.name||'')}</td><td>${esc(st?.branch||'')}</td><td>${esc(x.display_name)}</td><td>${esc(x.classes_remaining)} / ${esc(x.classes_purchased)}</td><td>${esc(x.purchased_at)}</td><td>${esc(x.effective_expires_at)}</td><td>${status(x.effective_expires_at,x.classes_remaining)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Sin paquetes registrados.</td></tr>';
+ $('schedulesTable').innerHTML=filtered(db.schedules).map(s=>`<tr><td>${esc(s.branch)}</td><td>${esc(s.day)}</td><td>${esc(s.time)}</td><td>${esc(s.className)}</td><td>${esc(s.instructor)}</td><td>10</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Agrega los horarios de cada sede.</td></tr>';
+ populateStudents();
+}
+$('nav').addEventListener('click',e=>{let btn=e.target.closest('button[data-page]');if(!btn)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$(btn.dataset.page).classList.add('active');$('pageTitle').textContent=btn.textContent.trim()});
+$('branchFilter').addEventListener('change',render);
+$('addStudent').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),payload={full_name:f.get('name'),whatsapp:f.get('phone'),email:f.get('email')||null,branch_id:branchId(f.get('branch')),created_by:(await sb.auth.getUser()).data.user.id};if(f.get('birthDate'))payload.birth_date=f.get('birthDate');let r=await sb.from('students').insert(payload);if(r.error)throw r.error;e.target.reset();toggleForm('studentForm');await loadAll()}catch(x){msgError(x)}});
+window.deleteStudent=async(id,name)=>{if(!confirm(`¿Seguro que deseas eliminar a "${name}" de la lista de alumnos activos?`))return;try{let r=await sb.from('students').update({active:false}).eq('id',id);if(r.error)throw r.error;await loadAll()}catch(x){msgError(x)}};
+async function ensureSession(scheduleId,date){let r=await sb.from('class_sessions').select('id').eq('schedule_id',scheduleId).eq('session_date',date).maybeSingle();if(r.error)throw r.error;if(r.data)return r.data.id;let sch=db.schedules.find(x=>x.id===scheduleId);let start=new Date(date+'T'+sch.time+':00');let ins=await sb.from('class_sessions').insert({schedule_id:scheduleId,session_date:date,starts_at:start.toISOString(),capacity:10}).select('id').single();if(ins.error)throw ins.error;return ins.data.id}
+$('addBooking').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),st=db.students.find(x=>x.id===f.get('student'));if(!st)throw Error('Primero registra un alumno.');let date=f.get('date'),max=new Date();max.setDate(max.getDate()+7);if(date<today()||date>max.toLocaleDateString('en-CA'))throw Error('Solo se permiten reservas desde hoy y hasta 7 días adelante.');let schedule=db.schedules.find(x=>x.branch===st.branch&&x.time===f.get('time')&&x.className===f.get('className'));if(!schedule)throw Error('No existe un horario configurado para esa sede, hora y clase.');let session=await ensureSession(schedule.id,date),user=(await sb.auth.getUser()).data.user;let r=await sb.from('bookings').insert({session_id:session,student_id:st.id,booked_by:user.id});if(r.error)throw r.error;e.target.reset();toggleForm('bookingForm');await loadAll()}catch(x){msgError(x)}});
+window.cancelBooking=async id=>{try{let b=db.bookings.find(x=>x.id===id);if(!b)return;let when=new Date(b.date+'T'+b.time),hours=(when-Date.now())/3600000;if(hours<4)throw Error('La cancelación debe realizarse al menos 4 horas antes.');let r=await sb.from('bookings').update({status:'cancelada',cancelled_at:new Date().toISOString()}).eq('id',id);if(r.error)throw r.error;await loadAll()}catch(x){msgError(x)}};
+$('addSale').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),st=db.students.find(x=>x.id===f.get('student'));if(!st)throw Error('Primero registra un alumno.');let code=f.get('pack'),meta=PACK_META[code];if(!meta)throw Error('Paquete no reconocido.');let pRes=await sb.from('packages').select('*').eq('code',code).maybeSingle();if(pRes.error)throw pRes.error;let pkgRow=pRes.data;if(!pkgRow){const insPkg=await sb.from('packages').insert({code,name:meta.name,class_count:meta.classes,price_mxn:meta.price,allowed_shift:'ambos',validity_days:meta.days,active:true}).select('*').single();if(insPkg.error)throw insPkg.error;pkgRow=insPkg.data}let date=f.get('date'),days=meta.days||pkgRow.validity_days||28,expiry=addDaysStr(date,days),user=(await sb.auth.getUser()).data.user;let sp=await sb.from('student_packages').insert({student_id:st.id,package_id:pkgRow.id,purchased_at:date,expires_at:expiry,classes_purchased:pkgRow.class_count,classes_remaining:pkgRow.class_count,amount_paid_mxn:Number(f.get('amount')),created_by:user.id}).select('id').single();if(sp.error)throw sp.error;let method={'Efectivo':'efectivo','Transferencia':'transferencia','Tarjeta':'tarjeta'}[f.get('method')];let pay=await sb.from('payments').insert({student_package_id:sp.data.id,student_id:st.id,branch_id:st.branch_id,amount_mxn:Number(f.get('amount')),method,paid_at:new Date(date+'T12:00:00').toISOString(),registered_by:user.id,notes:f.get('receipt')?.name||null});if(pay.error)throw pay.error;e.target.reset();toggleForm('saleForm');await loadAll()}catch(x){msgError(x)}});
+$('addSchedule').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),dayMap={'Domingo':0,'Lunes':1,'Martes':2,'Miércoles':3,'Jueves':4,'Viernes':5,'Sábado':6},shift=dayMap[f.get('day')]%2?'vespertino':'matutino';let r=await sb.from('class_schedules').insert({branch_id:branchId(f.get('branch')),weekday:dayMap[f.get('day')],start_time:f.get('time'),class_name:f.get('className'),instructor_name:f.get('instructor')||null,capacity:10,shift});if(r.error)throw r.error;e.target.reset();toggleForm('scheduleForm');await loadAll()}catch(x){msgError(x)}});
+async function startSession(){
+ if(!sb){throw Error('No se cargó la librería de Supabase. Revisa tu conexión o bloqueador.');}
+ let {data:{session:sess},error:sessErr}=await sb.auth.getSession();
+ if(sessErr)throw sessErr;
+ if(!sess){$('loginGate').style.display='grid';$('appStatus').textContent='Sesión cerrada';return}
+ showLoginMsg('Verificando perfil en Supabase...',false);
+ let pr=await sb.from('profiles').select('*').eq('user_id',sess.user.id).maybeSingle();
+ if(pr.error)throw pr.error;
+ if(!pr.data)throw Error('Tu usuario inició sesión, pero no tiene perfil en public.profiles.');
+ if(!pr.data.active)throw Error('Tu perfil está desactivado.');
+ db.profile=pr.data;
+ $('role').innerHTML=pr.data.role==='admin'?'<option>Administrador</option>':'<option>Colaborador</option>';
+ $('loginGate').style.display='none';
+ $('appStatus').textContent='Sesión activa · '+pr.data.role;
+ showLoginMsg('',false);
+ await loadAll();
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!sb){showLoginMsg('No se cargó la librería de Supabase.');return;}
+ showLoginMsg('Conectando con Supabase...',false);
+ try{
+  let r=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+  if(r.error){showLoginMsg('Error de acceso: '+r.error.message);return;}
+  await startSession();
+ }catch(x){
+  showLoginMsg(x.message||'Error inesperado al iniciar sesión.');
+  try{await sb.auth.signOut();}catch(_){}
+ }
+});
+$('logoutBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut();$('loginGate').style.display='grid';$('appStatus').textContent='Sesión cerrada'});
+if(sb)sb.auth.onAuthStateChange((_event,session)=>{if(!session)$('loginGate').style.display='grid'});
+startSession().catch(e=>{$('loginGate').style.display='grid';showLoginMsg(e.message);console.error(e)});
+</script>
+</body>
+</html>
