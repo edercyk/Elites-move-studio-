@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>Élite Jump | Administración</title>
+<style>
+:root{--bg:#0d0f12;--panel:#171a20;--panel2:#20242c;--line:#303641;--text:#f5f6f8;--muted:#a6adba;--orange:#ff8a22;--green:#35c98a;--red:#ff626b;--yellow:#f4c45e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+aside{background:#111318;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:22px}
+.brand{font-size:22px;font-weight:900;letter-spacing:1.2px}.brand span{color:var(--orange)}.sub{font-size:11px;color:var(--muted);letter-spacing:1.5px}
+nav{display:grid;gap:7px}nav button{background:transparent;border:0;color:var(--muted);text-align:left;padding:12px;border-radius:10px}
+nav button.active,nav button:hover{background:var(--panel2);color:white}nav button.active{box-shadow:inset 3px 0 var(--orange)}
+.sidefoot{margin-top:auto;color:var(--muted);font-size:12px}
+main{padding:28px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+h1{font-size:26px;margin:0 0 5px}h2{font-size:17px;margin:0 0 15px}.muted{color:var(--muted)}.small{font-size:12px}
+.pill{display:inline-flex;padding:5px 9px;border-radius:20px;background:#292e37;color:#d9dee7;font-size:11px}
+.pill.orange{background:#49301d;color:#ffb56e}.pill.green{background:#173c30;color:#72e0b1}.pill.red{background:#492328;color:#ff9ba1}
+.btn{border:0;border-radius:9px;background:var(--orange);color:#171717;font-weight:800;padding:10px 14px}
+.btn.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}.btn.danger{background:#53262b;color:#ffdadd}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.metric{font-size:28px;font-weight:850;margin:8px 0}.metric-label{color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}.branchgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.branch{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px}.branch strong{display:block;font-size:16px;margin:5px 0}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:grid;gap:6px;color:var(--muted);font-size:12px}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#101319;color:var(--text)}
+input[type=file]{padding:8px}.section{display:none}.section.active{display:block}.notice{padding:12px;border:1px solid #66502c;background:#302718;border-radius:10px;color:#f5d18c;font-size:13px;margin-bottom:16px}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{padding:13px 15px;border-right:0;border-bottom:1px solid var(--line)}.sidefoot{display:none}nav{display:flex;overflow:auto}nav button{white-space:nowrap;padding:9px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}main{padding:19px}.branchgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.metric{font-size:23px}.top{align-items:flex-start;flex-direction:column}.formgrid{grid-template-columns:1fr}.branchgrid{grid-template-columns:1fr}}
+</style>
+<style>
+#loginGate{position:fixed;inset:0;z-index:9999;background:#0d0f12;display:grid;place-items:center;padding:20px}
+#loginGate .loginbox{width:min(420px,100%);background:#171a20;border:1px solid #303641;border-radius:16px;padding:24px}
+#loginGate h2{font-size:22px;margin:0 0 8px;color:#fff}#loginGate label{margin:14px 0}
+#loginMsg{color:#ff9ba1;font-size:13px;min-height:20px;margin-top:10px}
+#appStatus{font-size:12px;color:#72e0b1}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="loginGate"><div class="loginbox"><div class="brand">ÉLITE <span>JUMP</span></div><div class="sub" style="margin:5px 0 20px">ACCESO ADMINISTRATIVO</div><h2>Iniciar sesión</h2><p class="muted small">Ingresa con el correo y contraseña de tu cuenta en Supabase.</p><form id="loginForm"><label>Correo electrónico<input id="loginEmail" type="email" autocomplete="username" required></label><label>Contraseña<input id="loginPassword" type="password" autocomplete="current-password" required></label><button class="btn" style="width:100%">Entrar</button></form><div id="loginMsg"></div></div></div>
+<div class="app">
+<aside>
+  <div><div class="brand">ÉLITE <span>JUMP</span></div><div class="sub">GESTIÓN DE SEDES</div></div>
+  <nav id="nav">
+    <button class="active" data-page="dashboard">▦ Resumen</button>
+    <button data-page="students">♙ Alumnos</button>
+    <button data-page="bookings">▣ Reservas</button>
+    <button data-page="sales">＄ Ventas</button>
+    <button data-page="validity">◷ Vigencias</button>
+    <button data-page="schedules">◫ Horarios</button>
+  </nav>
+  <div class="sidefoot">Conectado a Supabase<br><span id="appStatus">Verificando sesión…</span><br><button class="btn secondary" id="logoutBtn" style="margin-top:8px">Cerrar sesión</button></div>
+</aside>
+<main>
+<header class="top">
+  <div><div class="sub">PANEL DE ADMINISTRACIÓN</div><h1 id="pageTitle">Resumen general</h1><div class="muted small">Gravity · Élite Studio · Amaranto</div></div>
+  <div class="actions"><select id="role" aria-label="Vista de usuario"><option>Administrador</option><option>Instructor</option></select><select id="branchFilter" aria-label="Filtrar sede"><option value="Todas">Todas las sedes</option><option>Gravity</option><option>Élite Studio</option><option>Amaranto</option></select></div>
+</header>
+
+<section id="dashboard" class="section active">
+ <div class="notice">Panel conectado a Supabase. Vigencias: 28 días naturales (paquetes de 4 semanas) y 14 días naturales (paquetes de 2 semanas). Sin reposición de clases no tomadas.</div>
+ <div class="grid">
+  <div class="card"><div class="metric-label">Alumnos registrados</div><div class="metric" id="mStudents">0</div><div class="muted small">En las sedes seleccionadas</div></div>
+  <div class="card"><div class="metric-label">Reservas registradas</div><div class="metric" id="mBookings">0</div><div class="muted small">Reservas en el sistema</div></div>
+  <div class="card"><div class="metric-label">Paquetes vigentes</div><div class="metric" id="mActive">0</div><div class="muted small">Según fecha de vencimiento y saldo</div></div>
+  <div class="card"><div class="metric-label">Ventas registradas</div><div class="metric" id="mSales">$0</div><div class="muted small">Importe registrado</div></div>
+ </div>
+ <div class="card" style="margin-bottom:15px"><h2>Resumen por sede</h2><div class="branchgrid" id="branchSummary"></div></div>
+ <div class="two">
+  <div class="card"><h2>Reservas recientes</h2><div class="tablewrap"><table><thead><tr><th>Alumno</th><th>Sede</th><th>Clase</th><th>Estado</th></tr></thead><tbody id="recentBookings"></tbody></table></div></div>
+  <div class="card"><h2>Reglas del sistema</h2><p class="muted small">• Máximo 10 alumnos por clase<br>• Reserva hasta 7 días antes<br>• Cancelación hasta 4 horas antes<br>• 4 semanas = 28 días naturales · 2 semanas = 14 días naturales<br>• Sin reposición de clases no tomadas</p></div>
+ </div>
+</section>
+
+<section id="students" class="section">
+ <div class="actions" style="justify-content:space-between;margin-bottom:14px"><div class="muted small">Registro de alumnos y sede principal</div><button class="btn" onclick="toggleForm('studentForm')">＋ Nuevo alumno</button></div>
+ <div class="card" id="studentForm" style="display:none;margin-bottom:15px"><h2>Registrar alumno</h2><form id="addStudent" class="formgrid">
+  <label>Nombre completo<input name="name" required></label><label>Teléfono<input name="phone" placeholder="10 dígitos"></label>
+  <label>Sede asignada<select name="branch" required><option>Gravity</option><option>Élite Studio</option><option>Amaranto</option></select></label>
+  <label>Correo electrónico<input name="email" type="email"></label><div class="actions"><button class="btn">Guardar alumno</button><button type="button" class="btn secondary" onclick="toggleForm('studentForm')">Cancelar</button></div>
+ </form></div>
+ <div class="card"><div class="tablewrap"><table><thead><tr><th>Alumno</th><th>Teléfono</th><th>Sede</th><th>Correo</th></tr></thead><tbody id="studentsTable"></tbody></table></div></div>
+</section>
+
+<section id="bookings" class="section">
+ <div class="actions" style="justify-content:space-between;margin-bottom:14px"><div class="muted small">Cupo máximo: 10 personas por clase</div><button class="btn" onclick="toggleForm('bookingForm')">＋ Nueva reserva</button></div>
+ <div class="card" id="bookingForm" style="display:none;margin-bottom:15px"><h2>Registrar reserva</h2><form id="addBooking" class="formgrid">
+  <label>Alumno<select name="student" id="bookingStudent" required></select></label>
+  <label>Fecha<input name="date" type="date" required></label><label>Hora<input name="time" type="time" required></label>
+  <label>Nombre de la clase<input name="className" placeholder="Ej. Jumping" required></label>
+  <div class="actions"><button class="btn">Guardar reserva</button><button type="button" class="btn secondary" onclick="toggleForm('bookingForm')">Cancelar</button></div>
+ </form></div>
+ <div class="card"><div class="tablewrap"><table><thead><tr><th>Alumno</th><th>Sede</th><th>Fecha y hora</th><th>Clase</th><th>Estado</th><th></th></tr></thead><tbody id="bookingsTable"></tbody></table></div></div>
+</section>
+
+<section id="sales" class="section">
+ <div class="actions" style="justify-content:space-between;margin-bottom:14px"><div class="muted small">Registro de pagos y comprobantes</div><button class="btn" onclick="toggleForm('saleForm')">＋ Registrar venta</button></div>
+ <div class="card" id="saleForm" style="display:none;margin-bottom:15px"><h2>Nueva venta</h2><form id="addSale" class="formgrid">
+  <label>Alumno<select name="student" id="saleStudent" required></select></label>
+  <label>Paquete<select name="pack" id="packSelect">
+   <option value="P20_4S" data-days="28" data-classes="20" data-price="600">20 clases (5 días × 4 semanas · 28 días) — $600</option>
+   <option value="P12_4S" data-days="28" data-classes="12" data-price="450">12 clases (3 días × 4 semanas · 28 días) — $450</option>
+   <option value="P6_2S" data-days="14" data-classes="6" data-price="300">6 clases (3 días × 2 semanas · 14 días) — $300</option>
+   <option value="SUELTA" data-days="14" data-classes="1" data-price="65">Clase suelta — $65</option>
+  </select></label>
+  <label>Monto (MXN)<input name="amount" id="saleAmount" type="number" min="1" step="0.01" value="600" required></label>
+  <label>Fecha de pago<input name="date" type="date" required></label>
+  <label>Método de pago<select name="method"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></label>
+  <label>Comprobante<input name="receipt" type="file" accept="image/*,.pdf"></label>
+  <div class="actions"><button class="btn">Guardar venta</button><button type="button" class="btn secondary" onclick="toggleForm('saleForm')">Cancelar</button></div>
+ </form><div class="muted small">Paquetes de 4 semanas: 28 días naturales. Paquetes de 2 semanas: 14 días naturales. Sin reposición de clases no tomadas.</div></div>
+ <div class="card"><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Alumno</th><th>Sede</th><th>Paquete</th><th>Método</th><th>Monto</th><th>Comprobante</th></tr></thead><tbody id="salesTable"></tbody></table></div></div>
+</section>
+
+<section id="validity" class="section">
+ <div class="card" style="margin-bottom:15px"><h2>Control de vigencias</h2><p class="muted small">Los paquetes de 4 semanas tienen 28 días naturales de vigencia y los de 2 semanas tienen 14 días naturales desde la fecha de pago. No se reponen clases no tomadas.</p></div>
+ <div class="card"><div class="tablewrap"><table><thead><tr><th>Alumno</th><th>Sede</th><th>Paquete</th><th>Saldo</th><th>Pago</th><th>Vence</th><th>Estado</th></tr></thead><tbody id="validityTable"></tbody></table></div></div>
+</section>
+
+<section id="schedules" class="section">
+ <div class="actions" style="justify-content:space-between;margin-bottom:14px"><div class="muted small">Horarios independientes y variables por sede y día</div><button class="btn" onclick="toggleForm('scheduleForm')">＋ Agregar horario</button></div>
+ <div class="card" id="scheduleForm" style="display:none;margin-bottom:15px"><h2>Nuevo horario</h2><form id="addSchedule" class="formgrid">
+  <label>Sede<select name="branch"><option>Gravity</option><option>Élite Studio</option><option>Amaranto</option></select></label>
+  <label>Día<select name="day"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option></select></label>
+  <label>Hora<input name="time" type="time" required></label>
+  <label>Nombre de clase<input name="className" required placeholder="Jumping"></label>
+  <label>Instructor<input name="instructor" placeholder="Nombre del instructor"></label>
+  <div class="actions"><button class="btn">Guardar horario</button><button type="button" class="btn secondary" onclick="toggleForm('scheduleForm')">Cancelar</button></div>
+ </form></div>
+ <div class="card"><div class="tablewrap"><table><thead><tr><th>Sede</th><th>Día</th><th>Hora</th><th>Clase</th><th>Instructor</th><th>Cupo</th></tr></thead><tbody id="schedulesTable"></tbody></table></div></div>
+</section>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const showLoginMsg=(txt,isErr=true)=>{const el=$('loginMsg');if(el){el.style.color=isErr?'#ff9ba1':'#72e0b1';el.textContent=txt||'';}};
+const SUPABASE_URL='https://zsuvglvcbvvupvwfkxrp.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_k39RGCvKzfL2JgaxXblA3w_fvTLPphp';
+const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const today=()=>new Date().toLocaleDateString('en-CA');
+const PACK_META={
+ P20_4S:{name:'20 clases (5 días × 4 semanas)',days:28,classes:20,price:600},
+ P12_4S:{name:'12 clases (3 días × 4 semanas)',days:28,classes:12,price:450},
+ P6_2S:{name:'6 clases (3 días × 2 semanas)',days:14,classes:6,price:300},
+ SUELTA:{name:'Clase suelta',days:14,classes:1,price:65}
+};
+let db={students:[],bookings:[],sales:[],schedules:[],branches:[],packages:[],profile:null};
+let branchIds={};
+function money(n){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addDaysStr(isoDate,days){const d=new Date(isoDate+'T00:00:00');d.setDate(d.getDate()+Number(days||0));return d.toLocaleDateString('en-CA')}
+function branchId(name){return branchIds[name]}
+function branchName(id){return db.branches.find(x=>x.id===id)?.name||'—'}
+function filtered(arr){let b=$('branchFilter').value;return b==='Todas'?arr:arr.filter(x=>x.branch===b)}
+function toggleForm(id){let el=$(id);el.style.display=el.style.display==='none'?'block':'none'}
+function status(date,remaining){if(Number(remaining)<=0)return '<span class="pill red">Sin saldo</span>';let d=Math.ceil((new Date(date+'T23:59:59')-new Date())/86400000);return d<0?'<span class="pill red">Vencido</span>':d<=5?'<span class="pill orange">Por vencer</span>':'<span class="pill green">Vigente</span>'}
+function msgError(e){console.error(e);alert(e.message||'Ocurrió un error al comunicarse con Supabase.')}
+$('packSelect').addEventListener('change',e=>{const m=PACK_META[e.target.value];if(m&&$('saleAmount'))$('saleAmount').value=m.price});
+async function loadAll(){
+ const [br,st,sp,pay,sch,ses,bk]=await Promise.all([
+  sb.from('branches').select('id,name').eq('active',true).order('name'),
+  sb.from('students').select('*').eq('active',true).order('created_at',{ascending:false}),
+  sb.from('student_packages').select('*,packages(name,code,validity_days),students(full_name,branch_id)'),
+  sb.from('payments').select('*,students(full_name,branch_id),student_packages(packages(name,code))').order('paid_at',{ascending:false}),
+  sb.from('class_schedules').select('*').eq('active',true),
+  sb.from('class_sessions').select('*,class_schedules(class_name,branch_id,start_time)').order('session_date'),
+  sb.from('bookings').select('*,students(full_name,branch_id),class_sessions(session_date,starts_at,schedule_id,class_schedules(class_name,branch_id,start_time))').order('created_at',{ascending:false})
+ ]);
+ for(const r of [br,st,sp,pay,sch,ses,bk]) if(r.error) throw r.error;
+ db.branches=br.data; branchIds=Object.fromEntries(br.data.map(x=>[x.name,x.id]));
+ db.students=st.data.map(x=>({...x,name:x.full_name,branch:branchName(x.branch_id),phone:x.whatsapp}));
+ db.sales=pay.data.map(x=>({id:x.id,date:x.paid_at.slice(0,10),studentName:x.students?.full_name||'',branch:branchName(x.branch_id),pack:x.student_packages?.packages?.name||PACK_META[x.student_packages?.packages?.code]?.name||'Paquete',method:x.method,amount:x.amount_mxn,receipt:x.receipt_path||x.notes||''}));
+ db.schedules=sch.data.map(x=>({id:x.id,branch:branchName(x.branch_id),day:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][x.weekday],time:x.start_time.slice(0,5),className:x.class_name,instructor:x.instructor_name||''}));
+ db.bookings=bk.data.map(x=>({id:x.id,studentName:x.students?.full_name||'',branch:branchName(x.students?.branch_id),date:x.class_sessions?.session_date||'',time:x.class_sessions?.class_schedules?.start_time?.slice(0,5)||'',className:x.class_sessions?.class_schedules?.class_name||'',state:({reservada:'Reservada',cancelada:'Cancelada',asistio:'Asistió',no_asistio:'No asistió'})[x.status]||x.status,session_id:x.session_id}));
+ db.packages=sp.data.map(x=>{const meta=PACK_META[x.packages?.code];const days=meta?meta.days:(x.packages?.validity_days||28);return {...x,effective_expires_at:x.expires_at||addDaysStr(x.purchased_at,days),display_name:meta?.name||x.packages?.name||'Paquete'}});
+ render();
+}
+function populateStudents(){let opts=db.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(s.branch)}</option>`).join('');$('bookingStudent').innerHTML=opts;$('saleStudent').innerHTML=opts}
+function render(){
+ let students=filtered(db.students), bookings=filtered(db.bookings), sales=filtered(db.sales);
+ $('mStudents').textContent=students.length;$('mBookings').textContent=bookings.length;$('mSales').textContent=money(sales.reduce((a,s)=>a+Number(s.amount),0));
+ $('mActive').textContent=db.packages.filter(x=>x.effective_expires_at>=today()&&Number(x.classes_remaining)>0).length;
+ $('branchSummary').innerHTML=db.branches.map(b=>`<div class="branch"><span class="muted small">SEDE</span><strong>${esc(b.name)}</strong><span class="pill">${db.students.filter(s=>s.branch_id===b.id).length} alumnos</span><p class="muted small">${db.bookings.filter(x=>x.branch===b.name).length} reservas · ${money(db.sales.filter(x=>x.branch===b.name).reduce((a,s)=>a+Number(s.amount),0))} ventas</p></div>`).join('');
+ $('studentsTable').innerHTML=students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.branch)}</td><td>${esc(s.email)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Aún no hay alumnos registrados.</td></tr>';
+ $('bookingsTable').innerHTML=bookings.map(b=>`<tr><td>${esc(b.studentName)}</td><td>${esc(b.branch)}</td><td>${esc(b.date)} ${esc(b.time)}</td><td>${esc(b.className)}</td><td><span class="pill ${b.state==='Cancelada'?'red':'green'}">${esc(b.state)}</span></td><td>${b.state==='Reservada'?`<button class="btn secondary" onclick="cancelBooking('${b.id}')">Cancelar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aún no hay reservas.</td></tr>';
+ $('recentBookings').innerHTML=bookings.slice(0,5).map(b=>`<tr><td>${esc(b.studentName)}</td><td>${esc(b.branch)}</td><td>${esc(b.className)}</td><td>${esc(b.state)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin actividad.</td></tr>';
+ $('salesTable').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.studentName)}</td><td>${esc(s.branch)}</td><td>${esc(s.pack)}</td><td>${esc(s.method)}</td><td>${money(s.amount)}</td><td>${esc(s.receipt||'No adjunto')}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aún no hay ventas.</td></tr>';
+ $('validityTable').innerHTML=db.packages.filter(x=>$('branchFilter').value==='Todas'||branchName(db.students.find(s=>s.id===x.student_id)?.branch_id)===$('branchFilter').value).map(x=>{let st=db.students.find(s=>s.id===x.student_id);return `<tr><td>${esc(st?.name||'')}</td><td>${esc(st?.branch||'')}</td><td>${esc(x.display_name)}</td><td>${esc(x.classes_remaining)} / ${esc(x.classes_purchased)}</td><td>${esc(x.purchased_at)}</td><td>${esc(x.effective_expires_at)}</td><td>${status(x.effective_expires_at,x.classes_remaining)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Sin paquetes registrados.</td></tr>';
+ $('schedulesTable').innerHTML=filtered(db.schedules).map(s=>`<tr><td>${esc(s.branch)}</td><td>${esc(s.day)}</td><td>${esc(s.time)}</td><td>${esc(s.className)}</td><td>${esc(s.instructor)}</td><td>10</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Agrega los horarios de cada sede.</td></tr>';
+ populateStudents();
+}
+$('nav').addEventListener('click',e=>{let btn=e.target.closest('button[data-page]');if(!btn)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$(btn.dataset.page).classList.add('active');$('pageTitle').textContent=btn.textContent.trim()});
+$('branchFilter').addEventListener('change',render);
+$('addStudent').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),r=await sb.from('students').insert({full_name:f.get('name'),whatsapp:f.get('phone'),email:f.get('email')||null,branch_id:branchId(f.get('branch')),created_by:(await sb.auth.getUser()).data.user.id});if(r.error)throw r.error;e.target.reset();toggleForm('studentForm');await loadAll()}catch(x){msgError(x)}});
+async function ensureSession(scheduleId,date){let r=await sb.from('class_sessions').select('id').eq('schedule_id',scheduleId).eq('session_date',date).maybeSingle();if(r.error)throw r.error;if(r.data)return r.data.id;let sch=db.schedules.find(x=>x.id===scheduleId);let start=new Date(date+'T'+sch.time+':00');let ins=await sb.from('class_sessions').insert({schedule_id:scheduleId,session_date:date,starts_at:start.toISOString(),capacity:10}).select('id').single();if(ins.error)throw ins.error;return ins.data.id}
+$('addBooking').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),st=db.students.find(x=>x.id===f.get('student'));if(!st)throw Error('Primero registra un alumno.');let date=f.get('date'),max=new Date();max.setDate(max.getDate()+7);if(date<today()||date>max.toLocaleDateString('en-CA'))throw Error('Solo se permiten reservas desde hoy y hasta 7 días adelante.');let schedule=db.schedules.find(x=>x.branch===st.branch&&x.time===f.get('time')&&x.className===f.get('className'));if(!schedule)throw Error('No existe un horario configurado para esa sede, hora y clase.');let session=await ensureSession(schedule.id,date),user=(await sb.auth.getUser()).data.user;let r=await sb.from('bookings').insert({session_id:session,student_id:st.id,booked_by:user.id});if(r.error)throw r.error;e.target.reset();toggleForm('bookingForm');await loadAll()}catch(x){msgError(x)}});
+window.cancelBooking=async id=>{try{let b=db.bookings.find(x=>x.id===id);if(!b)return;let when=new Date(b.date+'T'+b.time),hours=(when-Date.now())/3600000;if(hours<4)throw Error('La cancelación debe realizarse al menos 4 horas antes.');let r=await sb.from('bookings').update({status:'cancelada',cancelled_at:new Date().toISOString()}).eq('id',id);if(r.error)throw r.error;await loadAll()}catch(x){msgError(x)}};
+$('addSale').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),st=db.students.find(x=>x.id===f.get('student'));if(!st)throw Error('Primero registra un alumno.');let code=f.get('pack'),meta=PACK_META[code];if(!meta)throw Error('Paquete no reconocido.');let pRes=await sb.from('packages').select('*').eq('code',code).maybeSingle();if(pRes.error)throw pRes.error;let pkgRow=pRes.data;if(!pkgRow){const insPkg=await sb.from('packages').insert({code,name:meta.name,class_count:meta.classes,price_mxn:meta.price,allowed_shift:'ambos',validity_days:meta.days,active:true}).select('*').single();if(insPkg.error)throw insPkg.error;pkgRow=insPkg.data}let date=f.get('date'),days=meta.days||pkgRow.validity_days||28,expiry=addDaysStr(date,days),user=(await sb.auth.getUser()).data.user;let sp=await sb.from('student_packages').insert({student_id:st.id,package_id:pkgRow.id,purchased_at:date,expires_at:expiry,classes_purchased:pkgRow.class_count,classes_remaining:pkgRow.class_count,amount_paid_mxn:Number(f.get('amount')),created_by:user.id}).select('id').single();if(sp.error)throw sp.error;let method={'Efectivo':'efectivo','Transferencia':'transferencia','Tarjeta':'tarjeta'}[f.get('method')];let pay=await sb.from('payments').insert({student_package_id:sp.data.id,student_id:st.id,branch_id:st.branch_id,amount_mxn:Number(f.get('amount')),method,paid_at:new Date(date+'T12:00:00').toISOString(),registered_by:user.id,notes:f.get('receipt')?.name||null});if(pay.error)throw pay.error;e.target.reset();toggleForm('saleForm');await loadAll()}catch(x){msgError(x)}});
+$('addSchedule').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),dayMap={'Domingo':0,'Lunes':1,'Martes':2,'Miércoles':3,'Jueves':4,'Viernes':5,'Sábado':6},shift=dayMap[f.get('day')]%2?'vespertino':'matutino';let r=await sb.from('class_schedules').insert({branch_id:branchId(f.get('branch')),weekday:dayMap[f.get('day')],start_time:f.get('time'),class_name:f.get('className'),instructor_name:f.get('instructor')||null,capacity:10,shift});if(r.error)throw r.error;e.target.reset();toggleForm('scheduleForm');await loadAll()}catch(x){msgError(x)}});
+async function startSession(){
+ if(!sb){throw Error('No se cargó la librería de Supabase. Revisa tu conexión o bloqueador.');}
+ let {data:{session:sess},error:sessErr}=await sb.auth.getSession();
+ if(sessErr)throw sessErr;
+ if(!sess){$('loginGate').style.display='grid';$('appStatus').textContent='Sesión cerrada';return}
+ showLoginMsg('Verificando perfil en Supabase...',false);
+ let pr=await sb.from('profiles').select('*').eq('user_id',sess.user.id).maybeSingle();
+ if(pr.error)throw pr.error;
+ if(!pr.data)throw Error('Tu usuario inició sesión, pero no tiene perfil en public.profiles.');
+ if(!pr.data.active)throw Error('Tu perfil está desactivado.');
+ db.profile=pr.data;
+ $('role').innerHTML=pr.data.role==='admin'?'<option>Administrador</option>':'<option>Colaborador</option>';
+ $('loginGate').style.display='none';
+ $('appStatus').textContent='Sesión activa · '+pr.data.role;
+ showLoginMsg('',false);
+ await loadAll();
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!sb){showLoginMsg('No se cargó la librería de Supabase.');return;}
+ showLoginMsg('Conectando con Supabase...',false);
+ try{
+  let r=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+  if(r.error){showLoginMsg('Error de acceso: '+r.error.message);return;}
+  await startSession();
+ }catch(x){
+  showLoginMsg(x.message||'Error inesperado al iniciar sesión.');
+  try{await sb.auth.signOut();}catch(_){}
+ }
+});
+$('logoutBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut();$('loginGate').style.display='grid';$('appStatus').textContent='Sesión cerrada'});
+if(sb)sb.auth.onAuthStateChange((_event,session)=>{if(!session)$('loginGate').style.display='grid'});
+startSession().catch(e=>{$('loginGate').style.display='grid';showLoginMsg(e.message);console.error(e)});
+</script>
+</body>
+</html>
