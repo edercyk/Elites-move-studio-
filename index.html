@@ -31,10 +31,12 @@ label{display:grid;gap:6px;color:var(--muted);font-size:12px}input,select,textar
 input[type=file]{padding:8px}.section{display:none}.section.active{display:block}.notice{padding:12px;border:1px solid #66502c;background:#302718;border-radius:10px;color:#f5d18c;font-size:13px;margin-bottom:16px}
 .alert-list{display:grid;gap:10px}.alert-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
 .alert-item.warn{border-color:#6b4b24;background:#2b2013}.alert-item.danger{border-color:#6e2c34;background:#2c171b}.alert-item.bday{border-color:#235845;background:#142821}
+.report-box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.report-stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
 .empty{padding:25px;text-align:center;color:var(--muted)}
 #topBtn{position:fixed;right:16px;bottom:16px;z-index:500;display:none;border:1px solid var(--line);background:var(--panel2);color:#fff;border-radius:999px;padding:10px 14px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-@media(max-width:900px){body{font-size:14.5px}.app{grid-template-columns:1fr}aside{position:sticky;top:0;z-index:400;padding:10px 14px;gap:8px;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:19px}.sub{display:none}.sidefoot{display:none}nav{display:flex;overflow-x:auto;gap:6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{white-space:nowrap;padding:8px 12px;font-size:13.5px;min-height:40px}nav button.active{box-shadow:none;border-bottom:2px solid var(--orange);border-radius:8px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}main{padding:16px 14px 76px}.top{margin-bottom:16px;gap:10px}h1{font-size:22px}h2{font-size:16px;margin-bottom:12px}.branchgrid{grid-template-columns:1fr 1fr}}
-@media(max-width:520px){body{font-size:14px}.grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.card{padding:13px;border-radius:12px}.metric{font-size:24px;margin:6px 0}.metric-label{font-size:12.5px}.small{font-size:12px}.top{align-items:stretch;flex-direction:column}.top .actions{width:100%}.top .actions select{flex:1 1 140px;font-size:13.5px}.btn{padding:10px 12px;font-size:13.5px;min-height:44px}.formgrid{grid-template-columns:1fr;gap:10px}label{font-size:12.5px}input,select,textarea{padding:11px;font-size:14px;min-height:44px}.branchgrid{grid-template-columns:1fr;gap:10px}.alert-item{padding:10px 11px;font-size:12.5px}table{min-width:470px}th,td{padding:9px 7px;font-size:12px}.pill{padding:4px 8px;font-size:10.5px}}
+@media(max-width:900px){body{font-size:14.5px}.app{grid-template-columns:1fr}aside{position:sticky;top:0;z-index:400;padding:10px 14px;gap:8px;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:19px}.sub{display:none}.sidefoot{display:none}nav{display:flex;overflow-x:auto;gap:6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{white-space:nowrap;padding:8px 12px;font-size:13.5px;min-height:40px}nav button.active{box-shadow:none;border-bottom:2px solid var(--orange);border-radius:8px}.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}main{padding:16px 14px 76px}.top{margin-bottom:16px;gap:10px}h1{font-size:22px}h2{font-size:16px;margin-bottom:12px}.branchgrid,.report-box{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){body{font-size:14px}.grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.card{padding:13px;border-radius:12px}.metric{font-size:24px;margin:6px 0}.metric-label{font-size:12.5px}.small{font-size:12px}.top{align-items:stretch;flex-direction:column}.top .actions{width:100%}.top .actions select{flex:1 1 140px;font-size:13.5px}.btn{padding:10px 12px;font-size:13.5px;min-height:44px}.formgrid{grid-template-columns:1fr;gap:10px}label{font-size:12.5px}input,select,textarea{padding:11px;font-size:14px;min-height:44px}.branchgrid,.report-box{grid-template-columns:1fr;gap:10px}.alert-item{padding:10px 11px;font-size:12.5px}table{min-width:470px}th,td{padding:9px 7px;font-size:12px}.pill{padding:4px 8px;font-size:10.5px}}
+@media print{aside,.top,#topBtn,.actions,.no-print{display:none!important}body{background:#fff;color:#111}.card{border-color:#ccc;background:#fff;color:#111}}
 </style>
 <style>
 #loginGate{position:fixed;inset:0;z-index:9999;background:#0d0f12;display:grid;place-items:center;padding:20px}
@@ -86,12 +88,12 @@ input[type=file]{padding:8px}.section{display:none}.section.active{display:block
 </section>
 
 <section id="students" class="section">
- <div class="actions" style="justify-content:space-between;margin-bottom:14px"><div class="muted small">Registro de alumnos y sede principal</div><button class="btn" onclick="toggleForm('studentForm')">＋ Nuevo alumno</button></div>
+ <div class="actions" style="justify-content:space-between;margin-bottom:14px"><div class="muted small">Registro de alumnos, cumpleaños y sede principal</div><button class="btn" onclick="toggleForm('studentForm')">＋ Nuevo alumno</button></div>
  <div class="card" id="studentForm" style="display:none;margin-bottom:15px"><h2>Registrar alumno</h2><form id="addStudent" class="formgrid">
   <label>Nombre completo<input name="name" required></label><label>Teléfono<input name="phone" placeholder="10 dígitos"></label>
   <label>Sede asignada<select name="branch" required><option>Gravity</option><option>Élite Studio</option><option>Amaranto</option></select></label>
   <label>Correo electrónico<input name="email" type="email"></label>
-  <label>Fecha de nacimiento<input name="birthDate" type="date"></label>
+  <label>Fecha de nacimiento (cumpleaños)<input name="birthDate" type="date"></label>
   <div class="actions" style="align-items:end"><button class="btn">Guardar alumno</button><button type="button" class="btn secondary" onclick="toggleForm('studentForm')">Cancelar</button></div>
  </form></div>
  <div class="card"><div class="tablewrap"><table><thead><tr><th>Alumno</th><th>Teléfono</th><th>Sede</th><th>Correo</th><th>Cumpleaños</th><th></th></tr></thead><tbody id="studentsTable"></tbody></table></div></div>
@@ -109,8 +111,15 @@ input[type=file]{padding:8px}.section{display:none}.section.active{display:block
 </section>
 
 <section id="sales" class="section">
- <div class="actions" style="justify-content:space-between;margin-bottom:14px"><div class="muted small">Registro de pagos y comprobantes</div><button class="btn" onclick="toggleForm('saleForm')">＋ Registrar venta</button></div>
- <div class="card" id="saleForm" style="display:none;margin-bottom:15px"><h2>Nueva venta</h2><form id="addSale" class="formgrid">
+ <div class="actions" style="justify-content:space-between;margin-bottom:14px">
+  <div class="muted small">Registro de paquetes, ventas manuales, edición y reportes</div>
+  <div class="actions">
+   <button class="btn" onclick="toggleForm('saleForm')">＋ Registrar paquete</button>
+   <button class="btn secondary" onclick="toggleForm('manualSaleForm')">＋ Venta manual</button>
+  </div>
+ </div>
+
+ <div class="card" id="saleForm" style="display:none;margin-bottom:15px"><h2>Nueva venta de paquete</h2><form id="addSale" class="formgrid">
   <label>Alumno<select name="student" id="saleStudent" required></select></label>
   <label>Paquete<select name="pack" id="packSelect">
    <option value="P20_4S" data-days="28" data-classes="20" data-price="600">20 clases (5 días × 4 semanas · 28 días) — $600</option>
@@ -121,10 +130,45 @@ input[type=file]{padding:8px}.section{display:none}.section.active{display:block
   <label>Monto (MXN)<input name="amount" id="saleAmount" type="number" min="1" step="0.01" value="600" required></label>
   <label>Fecha de pago<input name="date" type="date" required></label>
   <label>Método de pago<select name="method"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></label>
-  <label>Comprobante<input name="receipt" type="file" accept="image/*,.pdf"></label>
+  <label>Comprobante / nota<input name="receipt" type="file" accept="image/*,.pdf"></label>
   <div class="actions"><button class="btn">Guardar venta</button><button type="button" class="btn secondary" onclick="toggleForm('saleForm')">Cancelar</button></div>
  </form><div class="muted small">Paquetes de 4 semanas: 28 días naturales. Paquetes de 2 semanas: 14 días naturales. Sin reposición de clases no tomadas.</div></div>
- <div class="card"><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Alumno</th><th>Sede</th><th>Paquete</th><th>Método</th><th>Monto</th><th>Comprobante</th></tr></thead><tbody id="salesTable"></tbody></table></div></div>
+
+ <div class="card" id="manualSaleForm" style="display:none;margin-bottom:15px"><h2>Registrar venta manual</h2><form id="addManualSale" class="formgrid">
+  <label>Descripción de la venta<input name="description" placeholder="Ej. Venta manual mostrador / Calcetines antiderrapantes" required></label>
+  <label>Monto (MXN)<input name="amount" type="number" min="0.01" step="0.01" required></label>
+  <label>Sede<select name="branch" id="manualBranch" required><option>Gravity</option><option>Élite Studio</option><option>Amaranto</option></select></label>
+  <label>Alumno (opcional)<select name="student" id="manualStudent"><option value="">Venta general / mostrador</option></select></label>
+  <label>Fecha de pago<input name="date" id="manualSaleDate" type="date" required></label>
+  <label>Método de pago<select name="method"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></label>
+  <div class="actions"><button class="btn">Guardar venta manual</button><button type="button" class="btn secondary" onclick="toggleForm('manualSaleForm')">Cancelar</button></div>
+ </form></div>
+
+ <div class="card" id="editSaleForm" style="display:none;margin-bottom:15px"><h2>Modificar venta</h2><form id="saveEditSale" class="formgrid">
+  <input type="hidden" name="id" id="editSaleId">
+  <label>Descripción / concepto<input name="description" id="editSaleDesc" required></label>
+  <label>Monto (MXN)<input name="amount" id="editSaleAmount" type="number" min="0.01" step="0.01" required></label>
+  <label>Fecha de pago<input name="date" id="editSaleDate" type="date" required></label>
+  <label>Método de pago<select name="method" id="editSaleMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></label>
+  <div class="actions"><button class="btn">Guardar cambios</button><button type="button" class="btn secondary" onclick="toggleForm('editSaleForm')">Cancelar</button></div>
+ </form></div>
+
+ <div class="card" style="margin-bottom:15px">
+  <h2>Reportes de ventas</h2>
+  <div class="formgrid no-print" style="margin-bottom:10px">
+   <label>Desde<input type="date" id="repFrom"></label>
+   <label>Hasta<input type="date" id="repTo"></label>
+  </div>
+  <div class="actions no-print" style="margin-bottom:12px">
+   <button class="btn secondary" type="button" onclick="clearReportDates()">Todo el historial</button>
+   <button class="btn secondary" type="button" onclick="exportSalesCsv()">Exportar CSV (Excel)</button>
+   <button class="btn secondary" type="button" onclick="window.print()">Imprimir / Guardar PDF</button>
+  </div>
+  <div class="report-box" id="salesReportSummary"></div>
+  <div class="muted small" id="salesReportBreakdown"></div>
+ </div>
+
+ <div class="card"><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Alumno</th><th>Sede</th><th>Concepto / Paquete</th><th>Método</th><th>Monto</th><th>Comprobante / Nota</th><th>Acciones</th></tr></thead><tbody id="salesTable"></tbody></table></div></div>
 </section>
 
 <section id="validity" class="section">
@@ -148,154 +192,4 @@ input[type=file]{padding:8px}.section{display:none}.section.active{display:block
 </div>
 <button id="topBtn" type="button" aria-label="Subir al inicio">↑ Subir</button>
 <script>
-const $=id=>document.getElementById(id);
-const showLoginMsg=(txt,isErr=true)=>{const el=$('loginMsg');if(el){el.style.color=isErr?'#ff9ba1':'#72e0b1';el.textContent=txt||'';}};
-const SUPABASE_URL='https://zsuvglvcbvvupvwfkxrp.supabase.co';
-const SUPABASE_ANON_KEY='sb_publishable_k39RGCvKzfL2JgaxXblA3w_fvTLPphp';
-const sb=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-const today=()=>new Date().toLocaleDateString('en-CA');
-const PACK_META={
- P20_4S:{name:'20 clases (5 días × 4 semanas)',days:28,classes:20,price:600},
- P12_4S:{name:'12 clases (3 días × 4 semanas)',days:28,classes:12,price:450},
- P6_2S:{name:'6 clases (3 días × 2 semanas)',days:14,classes:6,price:300},
- SUELTA:{name:'Clase suelta',days:14,classes:1,price:65}
-};
-let db={students:[],bookings:[],sales:[],schedules:[],branches:[],packages:[],profile:null};
-let branchIds={};
-function money(n){return new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(Number(n)||0)}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function addDaysStr(isoDate,days){const d=new Date(isoDate+'T00:00:00');d.setDate(d.getDate()+Number(days||0));return d.toLocaleDateString('en-CA')}
-function branchId(name){return branchIds[name]}
-function branchName(id){return db.branches.find(x=>x.id===id)?.name||'—'}
-function filtered(arr){let b=$('branchFilter').value;return b==='Todas'?arr:arr.filter(x=>x.branch===b)}
-function toggleForm(id){let el=$(id);let open=el.style.display==='none';el.style.display=open?'block':'none';if(open)el.scrollIntoView({behavior:'smooth',block:'nearest'})}
-function daysUntil(isoDate){if(!isoDate)return null;return Math.ceil((new Date(isoDate+'T23:59:59')-new Date())/86400000)}
-function status(date,remaining){if(Number(remaining)<=0)return '<span class="pill red">Sin saldo</span>';let d=daysUntil(date);return d<0?'<span class="pill red">Vencido</span>':d<=5?'<span class="pill orange">Por vencer</span>':'<span class="pill green">Vigente</span>'}
-function daysToNextBirthday(bdayStr){
- if(!bdayStr)return null;
- const parts=String(bdayStr).slice(0,10).split('-').map(Number);
- if(parts.length<3||!parts[1]||!parts[2])return null;
- const now=new Date();
- const startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
- let next=new Date(startToday.getFullYear(),parts[1]-1,parts[2]);
- if(next<startToday)next=new Date(startToday.getFullYear()+1,parts[1]-1,parts[2]);
- return Math.round((next-startToday)/86400000);
-}
-function formatBirthdayShort(bdayStr){
- if(!bdayStr)return '—';
- const parts=String(bdayStr).slice(0,10).split('-').map(Number);
- if(parts.length<3||!parts[1]||!parts[2])return esc(bdayStr);
- const months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
- return `${String(parts[2]).padStart(2,'0')} ${months[parts[1]-1]||''}`;
-}
-function msgError(e){console.error(e);alert(e.message||'Ocurrió un error al comunicarse con Supabase.')}
-$('packSelect').addEventListener('change',e=>{const m=PACK_META[e.target.value];if(m&&$('saleAmount'))$('saleAmount').value=m.price});
-window.addEventListener('scroll',()=>{$('topBtn').style.display=window.scrollY>260?'block':'none'},{passive:true});
-$('topBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-async function loadAll(){
- const [br,st,sp,pay,sch,ses,bk]=await Promise.all([
-  sb.from('branches').select('id,name').eq('active',true).order('name'),
-  sb.from('students').select('*').eq('active',true).order('created_at',{ascending:false}),
-  sb.from('student_packages').select('*,packages(name,code,validity_days),students(full_name,branch_id)'),
-  sb.from('payments').select('*,students(full_name,branch_id),student_packages(packages(name,code))').order('paid_at',{ascending:false}),
-  sb.from('class_schedules').select('*').eq('active',true),
-  sb.from('class_sessions').select('*,class_schedules(class_name,branch_id,start_time)').order('session_date'),
-  sb.from('bookings').select('*,students(full_name,branch_id),class_sessions(session_date,starts_at,schedule_id,class_schedules(class_name,branch_id,start_time))').order('created_at',{ascending:false})
- ]);
- for(const r of [br,st,sp,pay,sch,ses,bk]) if(r.error) throw r.error;
- db.branches=br.data; branchIds=Object.fromEntries(br.data.map(x=>[x.name,x.id]));
- db.students=st.data.map(x=>({...x,name:x.full_name,branch:branchName(x.branch_id),phone:x.whatsapp,birthDate:x.birth_date||x.birthday||''}));
- db.sales=pay.data.map(x=>({id:x.id,date:x.paid_at.slice(0,10),studentName:x.students?.full_name||'',branch:branchName(x.branch_id),pack:x.student_packages?.packages?.name||PACK_META[x.student_packages?.packages?.code]?.name||'Paquete',method:x.method,amount:x.amount_mxn,receipt:x.receipt_path||x.notes||''}));
- db.schedules=sch.data.map(x=>({id:x.id,branch:branchName(x.branch_id),day:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][x.weekday],time:x.start_time.slice(0,5),className:x.class_name,instructor:x.instructor_name||''}));
- db.bookings=bk.data.map(x=>({id:x.id,studentName:x.students?.full_name||'',branch:branchName(x.students?.branch_id),date:x.class_sessions?.session_date||'',time:x.class_sessions?.class_schedules?.start_time?.slice(0,5)||'',className:x.class_sessions?.class_schedules?.class_name||'',state:({reservada:'Reservada',cancelada:'Cancelada',asistio:'Asistió',no_asistio:'No asistió'})[x.status]||x.status,session_id:x.session_id}));
- db.packages=sp.data.map(x=>{const meta=PACK_META[x.packages?.code];const days=meta?meta.days:(x.packages?.validity_days||28);return {...x,effective_expires_at:x.expires_at||addDaysStr(x.purchased_at,days),display_name:meta?.name||x.packages?.name||'Paquete'}});
- render();
-}
-function populateStudents(){let opts=db.students.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(s.branch)}</option>`).join('');$('bookingStudent').innerHTML=opts;$('saleStudent').innerHTML=opts}
-function renderAlerts(students){
- const selBranch=$('branchFilter').value;
- const expItems=[];
- for(const p of db.packages){
-  const st=db.students.find(s=>s.id===p.student_id);
-  const bName=st?.branch||'—';
-  if(selBranch!=='Todas'&&bName!==selBranch)continue;
-  const rem=Number(p.classes_remaining||0);
-  const d=daysUntil(p.effective_expires_at);
-  if(rem<=0)continue;
-  if(d!==null&&d<0){
-   expItems.push({type:'danger',badge:'Vencido',title:`${st?.name||'Alumno'} (${bName})`,detail:`${p.display_name} · Venció el ${p.effective_expires_at} · Saldo: ${rem}`});
-  }else if(d!==null&&d<=5){
-   expItems.push({type:'warn',badge:d===0?'Vence hoy':`Vence en ${d}d`,title:`${st?.name||'Alumno'} (${bName})`,detail:`${p.display_name} · Vence ${p.effective_expires_at} · Saldo: ${rem}`});
-  }
- }
- $('expiryAlerts').innerHTML=expItems.length
-  ?expItems.map(i=>`<div class="alert-item ${i.type}"><div><strong>${esc(i.title)}</strong><div class="muted small">${esc(i.detail)}</div></div><span class="pill ${i.type==='danger'?'red':'orange'}">${esc(i.badge)}</span></div>`).join('')
-  :'<div class="empty">Sin paquetes vencidos ni por vencer en los próximos 5 días.</div>';
-
- const bdayItems=students
-  .map(s=>({s,days:daysToNextBirthday(s.birthDate)}))
-  .filter(x=>x.days!==null&&x.days>=0&&x.days<=7)
-  .sort((a,b)=>a.days-b.days);
- $('birthdayAlerts').innerHTML=bdayItems.length
-  ?bdayItems.map(({s,days})=>{const tag=days===0?'¡Hoy!':days===1?'Mañana':`En ${days} días`;return `<div class="alert-item bday"><div><strong>${esc(s.name)} (${esc(s.branch)})</strong><div class="muted small">Cumpleaños: ${formatBirthdayShort(s.birthDate)}</div></div><span class="pill green">${esc(tag)}</span></div>`}).join('')
-  :'<div class="empty">Sin cumpleaños hoy ni en los próximos 7 días.</div>';
-}
-function render(){
- let students=filtered(db.students), bookings=filtered(db.bookings), sales=filtered(db.sales);
- $('mStudents').textContent=students.length;$('mBookings').textContent=bookings.length;$('mSales').textContent=money(sales.reduce((a,s)=>a+Number(s.amount),0));
- $('mActive').textContent=db.packages.filter(x=>x.effective_expires_at>=today()&&Number(x.classes_remaining)>0).length;
- renderAlerts(students);
- $('branchSummary').innerHTML=db.branches.map(b=>`<div class="branch"><span class="muted small">SEDE</span><strong>${esc(b.name)}</strong><span class="pill">${db.students.filter(s=>s.branch_id===b.id).length} alumnos</span><p class="muted small">${db.bookings.filter(x=>x.branch===b.name).length} reservas · ${money(db.sales.filter(x=>x.branch===b.name).reduce((a,s)=>a+Number(s.amount),0))} ventas</p></div>`).join('');
- $('studentsTable').innerHTML=students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.branch)}</td><td>${esc(s.email)}</td><td>${formatBirthdayShort(s.birthDate)}</td><td><button class="btn danger" onclick="deleteStudent('${s.id}','${esc(s.name)}')">Eliminar</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aún no hay alumnos registrados.</td></tr>';
- $('bookingsTable').innerHTML=bookings.map(b=>`<tr><td>${esc(b.studentName)}</td><td>${esc(b.branch)}</td><td>${esc(b.date)} ${esc(b.time)}</td><td>${esc(b.className)}</td><td><span class="pill ${b.state==='Cancelada'?'red':'green'}">${esc(b.state)}</span></td><td>${b.state==='Reservada'?`<button class="btn secondary" onclick="cancelBooking('${b.id}')">Cancelar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Aún no hay reservas.</td></tr>';
- $('recentBookings').innerHTML=bookings.slice(0,5).map(b=>`<tr><td>${esc(b.studentName)}</td><td>${esc(b.branch)}</td><td>${esc(b.className)}</td><td>${esc(b.state)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin actividad.</td></tr>';
- $('salesTable').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.studentName)}</td><td>${esc(s.branch)}</td><td>${esc(s.pack)}</td><td>${esc(s.method)}</td><td>${money(s.amount)}</td><td>${esc(s.receipt||'No adjunto')}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Aún no hay ventas.</td></tr>';
- $('validityTable').innerHTML=db.packages.filter(x=>$('branchFilter').value==='Todas'||branchName(db.students.find(s=>s.id===x.student_id)?.branch_id)===$('branchFilter').value).map(x=>{let st=db.students.find(s=>s.id===x.student_id);return `<tr><td>${esc(st?.name||'')}</td><td>${esc(st?.branch||'')}</td><td>${esc(x.display_name)}</td><td>${esc(x.classes_remaining)} / ${esc(x.classes_purchased)}</td><td>${esc(x.purchased_at)}</td><td>${esc(x.effective_expires_at)}</td><td>${status(x.effective_expires_at,x.classes_remaining)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Sin paquetes registrados.</td></tr>';
- $('schedulesTable').innerHTML=filtered(db.schedules).map(s=>`<tr><td>${esc(s.branch)}</td><td>${esc(s.day)}</td><td>${esc(s.time)}</td><td>${esc(s.className)}</td><td>${esc(s.instructor)}</td><td>10</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Agrega los horarios de cada sede.</td></tr>';
- populateStudents();
-}
-$('nav').addEventListener('click',e=>{let btn=e.target.closest('button[data-page]');if(!btn)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$(btn.dataset.page).classList.add('active');$('pageTitle').textContent=btn.textContent.trim();btn.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'})});
-$('branchFilter').addEventListener('change',render);
-$('addStudent').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),payload={full_name:f.get('name'),whatsapp:f.get('phone'),email:f.get('email')||null,branch_id:branchId(f.get('branch')),created_by:(await sb.auth.getUser()).data.user.id};if(f.get('birthDate'))payload.birth_date=f.get('birthDate');let r=await sb.from('students').insert(payload);if(r.error)throw r.error;e.target.reset();toggleForm('studentForm');await loadAll()}catch(x){msgError(x)}});
-window.deleteStudent=async(id,name)=>{if(!confirm(`¿Seguro que deseas eliminar a "${name}" de la lista de alumnos activos?`))return;try{let r=await sb.from('students').update({active:false}).eq('id',id);if(r.error)throw r.error;await loadAll()}catch(x){msgError(x)}};
-async function ensureSession(scheduleId,date){let r=await sb.from('class_sessions').select('id').eq('schedule_id',scheduleId).eq('session_date',date).maybeSingle();if(r.error)throw r.error;if(r.data)return r.data.id;let sch=db.schedules.find(x=>x.id===scheduleId);let start=new Date(date+'T'+sch.time+':00');let ins=await sb.from('class_sessions').insert({schedule_id:scheduleId,session_date:date,starts_at:start.toISOString(),capacity:10}).select('id').single();if(ins.error)throw ins.error;return ins.data.id}
-$('addBooking').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),st=db.students.find(x=>x.id===f.get('student'));if(!st)throw Error('Primero registra un alumno.');let date=f.get('date'),max=new Date();max.setDate(max.getDate()+7);if(date<today()||date>max.toLocaleDateString('en-CA'))throw Error('Solo se permiten reservas desde hoy y hasta 7 días adelante.');let schedule=db.schedules.find(x=>x.branch===st.branch&&x.time===f.get('time')&&x.className===f.get('className'));if(!schedule)throw Error('No existe un horario configurado para esa sede, hora y clase.');let session=await ensureSession(schedule.id,date),user=(await sb.auth.getUser()).data.user;let r=await sb.from('bookings').insert({session_id:session,student_id:st.id,booked_by:user.id});if(r.error)throw r.error;e.target.reset();toggleForm('bookingForm');await loadAll()}catch(x){msgError(x)}});
-window.cancelBooking=async id=>{try{let b=db.bookings.find(x=>x.id===id);if(!b)return;let when=new Date(b.date+'T'+b.time),hours=(when-Date.now())/3600000;if(hours<4)throw Error('La cancelación debe realizarse al menos 4 horas antes.');let r=await sb.from('bookings').update({status:'cancelada',cancelled_at:new Date().toISOString()}).eq('id',id);if(r.error)throw r.error;await loadAll()}catch(x){msgError(x)}};
-$('addSale').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),st=db.students.find(x=>x.id===f.get('student'));if(!st)throw Error('Primero registra un alumno.');let code=f.get('pack'),meta=PACK_META[code];if(!meta)throw Error('Paquete no reconocido.');let pRes=await sb.from('packages').select('*').eq('code',code).maybeSingle();if(pRes.error)throw pRes.error;let pkgRow=pRes.data;if(!pkgRow){const insPkg=await sb.from('packages').insert({code,name:meta.name,class_count:meta.classes,price_mxn:meta.price,allowed_shift:'ambos',validity_days:meta.days,active:true}).select('*').single();if(insPkg.error)throw insPkg.error;pkgRow=insPkg.data}let date=f.get('date'),days=meta.days||pkgRow.validity_days||28,expiry=addDaysStr(date,days),user=(await sb.auth.getUser()).data.user;let sp=await sb.from('student_packages').insert({student_id:st.id,package_id:pkgRow.id,purchased_at:date,expires_at:expiry,classes_purchased:pkgRow.class_count,classes_remaining:pkgRow.class_count,amount_paid_mxn:Number(f.get('amount')),created_by:user.id}).select('id').single();if(sp.error)throw sp.error;let method={'Efectivo':'efectivo','Transferencia':'transferencia','Tarjeta':'tarjeta'}[f.get('method')];let pay=await sb.from('payments').insert({student_package_id:sp.data.id,student_id:st.id,branch_id:st.branch_id,amount_mxn:Number(f.get('amount')),method,paid_at:new Date(date+'T12:00:00').toISOString(),registered_by:user.id,notes:f.get('receipt')?.name||null});if(pay.error)throw pay.error;e.target.reset();toggleForm('saleForm');await loadAll()}catch(x){msgError(x)}});
-$('addSchedule').addEventListener('submit',async e=>{e.preventDefault();try{let f=new FormData(e.target),dayMap={'Domingo':0,'Lunes':1,'Martes':2,'Miércoles':3,'Jueves':4,'Viernes':5,'Sábado':6},shift=dayMap[f.get('day')]%2?'vespertino':'matutino';let r=await sb.from('class_schedules').insert({branch_id:branchId(f.get('branch')),weekday:dayMap[f.get('day')],start_time:f.get('time'),class_name:f.get('className'),instructor_name:f.get('instructor')||null,capacity:10,shift});if(r.error)throw r.error;e.target.reset();toggleForm('scheduleForm');await loadAll()}catch(x){msgError(x)}});
-async function startSession(){
- if(!sb){throw Error('No se cargó la librería de Supabase. Revisa tu conexión o bloqueador.');}
- let {data:{session:sess},error:sessErr}=await sb.auth.getSession();
- if(sessErr)throw sessErr;
- if(!sess){$('loginGate').style.display='grid';$('appStatus').textContent='Sesión cerrada';return}
- showLoginMsg('Verificando perfil en Supabase...',false);
- let pr=await sb.from('profiles').select('*').eq('user_id',sess.user.id).maybeSingle();
- if(pr.error)throw pr.error;
- if(!pr.data)throw Error('Tu usuario inició sesión, pero no tiene perfil en public.profiles.');
- if(!pr.data.active)throw Error('Tu perfil está desactivado.');
- db.profile=pr.data;
- $('role').innerHTML=pr.data.role==='admin'?'<option>Administrador</option>':'<option>Colaborador</option>';
- $('loginGate').style.display='none';
- $('appStatus').textContent='Sesión activa · '+pr.data.role;
- showLoginMsg('',false);
- await loadAll();
-}
-$('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();
- if(!sb){showLoginMsg('No se cargó la librería de Supabase.');return;}
- showLoginMsg('Conectando con Supabase...',false);
- try{
-  let r=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
-  if(r.error){showLoginMsg('Error de acceso: '+r.error.message);return;}
-  await startSession();
- }catch(x){
-  showLoginMsg(x.message||'Error inesperado al iniciar sesión.');
-  try{await sb.auth.signOut();}catch(_){}
- }
-});
-$('logoutBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut();$('loginGate').style.display='grid';$('appStatus').textContent='Sesión cerrada'});
-if(sb)sb.auth.onAuthStateChange((_event,session)=>{if(!session)$('loginGate').style.display='grid'});
-startSession().catch(e=>{$('loginGate').style.display='grid';showLoginMsg(e.message);console.error(e)});
-</script>
-</body>
-</html>
+const
