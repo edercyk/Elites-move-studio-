@@ -926,7 +926,12 @@ $('addSchedule').addEventListener('submit',async e=>{
 });
 
 async function startSession(){
-  if(!sb){throw Error('No se cargó la librería de Supabase. Revisa tu conexión o bloqueador.');}
+  if(!sb){
+    $('loginGate').style.display='grid';
+    $('appStatus').textContent='Sin conexión SDK';
+    showLoginMsg('No se pudo cargar la librería de Supabase. Revisa tu red o bloqueador.');
+    return;
+  }
   let {data:{session:sess},error:sessErr}=await sb.auth.getSession();
   if(sessErr)throw sessErr;
   if(!sess){$('loginGate').style.display='grid';$('appStatus').textContent='Sesión cerrada';return}
